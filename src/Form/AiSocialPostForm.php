@@ -40,6 +40,7 @@ class AiSocialPostForm extends ContentEntityForm {
     }
 
     $form_state->setRedirect('entity.ai_social_post.canonical', ['ai_social_post' => $entity->id()]);
+    return $status;
   }
 
 }

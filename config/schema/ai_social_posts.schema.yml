@@ -1,0 +1,10 @@
+ai_social_posts.ai_social_post_type.*:
+  type: config_entity
+  label: 'AI Social Post Type'
+  mapping:
+    id:
+      type: machine_name
+      label: 'Machine name'
+    label:
+      type: required_label
+      label: 'Label'
