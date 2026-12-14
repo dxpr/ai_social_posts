@@ -4,6 +4,7 @@ namespace Drupal\ai_social_posts\Entity\Controller;
 
 use Drupal\Component\Utility\DeprecationHelper;
 use Drupal\filter\FilterFormatRepositoryInterface;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Entity\EntityStorageInterface;
@@ -173,8 +174,13 @@ class AiSocialPostListBuilder extends EntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  protected function getDefaultOperations(EntityInterface $entity) {
-    $operations = parent::getDefaultOperations($entity);
+  protected function getDefaultOperations(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
+    // Drupal 11.3 added the $cacheability parameter; older versions do not
+    // accept it.
+    $operations = $cacheability
+      ? parent::getDefaultOperations($entity, $cacheability)
+      // @phpstan-ignore arguments.count
+      : parent::getDefaultOperations($entity);
 
     if ($entity->access('view') && $entity->hasLinkTemplate('canonical')) {
       $operations['view'] = [

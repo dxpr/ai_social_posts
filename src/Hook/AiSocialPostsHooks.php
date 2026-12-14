@@ -2,6 +2,9 @@
 
 namespace Drupal\ai_social_posts\Hook;
 
+use Drupal\Core\Datetime\DateFormatterInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Drupal\Core\Render\Element;
 use Drupal\Core\Url;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Drupal\Core\Hook\Attribute\Hook;
@@ -12,6 +15,15 @@ use Drupal\Core\StringTranslation\StringTranslationTrait;
  */
 class AiSocialPostsHooks {
   use StringTranslationTrait;
+
+  /**
+   * Constructs an AiSocialPostsHooks object.
+   */
+  public function __construct(
+    protected EntityTypeManagerInterface $entityTypeManager,
+    protected RouteMatchInterface $routeMatch,
+    protected DateFormatterInterface $dateFormatter,
+  ) {}
 
   /**
    * Implements hook_help().
@@ -53,46 +65,6 @@ class AiSocialPostsHooks {
   }
 
   /**
-   * @defgroup ai_social_posts Example: Content Entity
-   * @ingroup examples
-   * @{
-   * Implement a content entity.
-   *
-   * This module demonstrates implementing a content entity.
-   *
-   * Entity API is the API that stores pieces of content and configuration for
-   * Drupal core. For instance, if you've encountered node content types, you've
-   * encountered entities of type 'node.'
-   *
-   * This example implements the Entity API so that we have an entity type usable
-   * by the user which you might think of as specialized nodes, but which are
-   * different from nodes. These entities are called AiSocialPost, and are known
-   * internally by the machine name ai_social_post.
-   *
-   * AiSocialPost is a fieldable content entity used to hold structured
-   * information
-   * without the overhead of using a node content type. 'Fieldable' means you can
-   * attach fields to it, like you can with nodes. It is defined programmatically
-   * (completely in code). We will show the main techniques to handle and expose
-   * the contents of this entity type.
-   *
-   * The AiSocialPost entity will demonstrate the main tasks for an entity:
-   * - define
-   * - save
-   * - load
-   * - view
-   * - edit
-   * - delete
-   * - control access
-   *
-   * Where ever possible, we use the amazing tools built into D8 natively.
-   *
-   * @see Drupal\ai_social_posts\Entity\AiSocialPost
-   * @see config_entity_example
-   * }
-   */
-
-  /**
    * Implements hook_theme().
    */
   #[Hook('theme')]
@@ -120,8 +92,41 @@ class AiSocialPostsHooks {
       'ai_social_post' => [
         'render element' => 'elements',
         'template' => 'ai-social-post',
+        'initial preprocess' => static::class . ':preprocessAiSocialPost',
       ],
     ];
+  }
+
+  /**
+   * Prepares variables for AI Social Post templates.
+   *
+   * Default template: ai-social-post.html.twig.
+   *
+   * @param array $variables
+   *   An associative array containing the following:
+   *   - elements: An associative array containing the AI Social Post
+   *     information and any fields attached to it.
+   *   - attributes: HTML attributes for the containing element.
+   */
+  public function preprocessAiSocialPost(array &$variables): void {
+    // Fetch AiSocialPost Entity.
+    $ai_social_post = $variables['elements']['#ai_social_post'];
+    $variables['ai_social_post'] = $ai_social_post;
+    $variables['view_mode'] = $variables['elements']['#view_mode'];
+
+    // Helpful $content variable for templates.
+    $variables['content'] = [];
+    foreach (Element::children($variables['elements']) as $key) {
+      $variables['content'][$key] = $variables['elements'][$key];
+    }
+
+    // Add created date information.
+    if ($ai_social_post->hasField('created') &&
+        !$ai_social_post->get('created')->isEmpty()) {
+      $created_timestamp = $ai_social_post->get('created')->value;
+      $variables['created'] = $this->dateFormatter
+        ->format($created_timestamp, 'medium');
+    }
   }
 
   /**
@@ -130,7 +135,7 @@ class AiSocialPostsHooks {
   #[Hook('menu_links_discovered_alter')]
   public function menuLinksDiscoveredAlter(&$links) {
     // Load all social post types.
-    $post_types = \Drupal::entityTypeManager()->getStorage('ai_social_post_type')->loadMultiple();
+    $post_types = $this->entityTypeManager->getStorage('ai_social_post_type')->loadMultiple();
     // Create menu links for each post type directly under AI Social Posts.
     foreach ($post_types as $type_id => $type) {
       // Add a menu link for adding a new post of this type.
@@ -183,7 +188,7 @@ class AiSocialPostsHooks {
    */
   #[Hook('preprocess_breadcrumb')]
   public function preprocessBreadcrumb(&$variables) {
-    $route_match = \Drupal::routeMatch();
+    $route_match = $this->routeMatch;
     $route_name = $route_match->getRouteName();
     // Handle AI Social Post routes.
     if (strpos($route_name, 'entity.ai_social_post') === 0 || strpos($route_name, 'ai_social_posts.') === 0) {
@@ -193,7 +198,7 @@ class AiSocialPostsHooks {
       $ai_social_post = $route_match->getParameter('ai_social_post');
       if ($ai_social_post) {
         $bundle = $ai_social_post->bundle();
-        $post_type = \Drupal::entityTypeManager()->getStorage('ai_social_post_type')->load($bundle);
+        $post_type = $this->entityTypeManager->getStorage('ai_social_post_type')->load($bundle);
         if ($post_type) {
           // Add the AI Social Posts link if it's not already there.
           $has_social_posts_link = FALSE;
@@ -250,7 +255,7 @@ class AiSocialPostsHooks {
           ];
           // Add the bundle-specific link if we have a bundle.
           if ($bundle) {
-            $post_type = \Drupal::entityTypeManager()->getStorage('ai_social_post_type')->load($bundle);
+            $post_type = $this->entityTypeManager->getStorage('ai_social_post_type')->load($bundle);
             if ($post_type) {
               $breadcrumb[] = [
                 'text' => $post_type->label(),
