@@ -6,3 +6,7 @@ services:
   Drupal\ai_social_posts\Hook\AiSocialPostsHooks:
     class: Drupal\ai_social_posts\Hook\AiSocialPostsHooks
     autowire: true
+
+  Drupal\ai_social_posts\Hook\AiSocialPostsEntityTypeHooks:
+    class: Drupal\ai_social_posts\Hook\AiSocialPostsEntityTypeHooks
+    autowire: true
