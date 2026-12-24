@@ -33,16 +33,26 @@ class AiSocialPostController extends ControllerBase {
   protected $renderer;
 
   /**
+   * The text format repository, available from Drupal 11.4.
+   *
+   * @var \Drupal\filter\FilterFormatRepositoryInterface|null
+   */
+  protected $filterFormats;
+
+  /**
    * Constructs a new AiSocialPostController.
    *
    * @param \Drupal\Core\Path\CurrentPathStack $current_path
    *   The current path service.
    * @param \Drupal\Core\Render\RendererInterface $renderer
    *   The renderer service.
+   * @param \Drupal\filter\FilterFormatRepositoryInterface|null $filter_formats
+   *   The text format repository, or NULL before Drupal 11.4.
    */
-  public function __construct(CurrentPathStack $current_path, RendererInterface $renderer) {
+  public function __construct(CurrentPathStack $current_path, RendererInterface $renderer, ?FilterFormatRepositoryInterface $filter_formats = NULL) {
     $this->currentPath = $current_path;
     $this->renderer = $renderer;
+    $this->filterFormats = $filter_formats;
   }
 
   /**
@@ -51,7 +61,8 @@ class AiSocialPostController extends ControllerBase {
   public static function create(ContainerInterface $container) {
     return new static(
       $container->get('path.current'),
-      $container->get('renderer')
+      $container->get('renderer'),
+      $container->get(FilterFormatRepositoryInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)
     );
   }
 
@@ -191,7 +202,7 @@ class AiSocialPostController extends ControllerBase {
             $text = [
               '#type' => 'processed_text',
               '#text' => $post->get('post')->value,
-              '#format' => $post->get('post')->format ?: DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.4.0', fn() => \Drupal::service(FilterFormatRepositoryInterface::class)->getDefaultFormat()->id(), fn() => filter_default_format()),
+              '#format' => $post->get('post')->format ?: DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.4.0', fn() => $this->filterFormats?->getDefaultFormat()->id(), fn() => filter_default_format()),
             ];
 
             // Render the text.
