@@ -113,7 +113,7 @@ class AiSocialPostListBuilder extends EntityListBuilder {
     ];
 
     // Render and trim the text.
-    $rendered_text = trim(\Drupal::service('renderer')->renderInIsolation($text));
+    $rendered_text = trim(\Drupal::service('renderer')->renderInIsolation($text), " \n\r\t\v\0");
     $trimmed_text = strlen($rendered_text) > 350
       ? substr($rendered_text, 0, 347) . '...'
       : $rendered_text;
