@@ -17,7 +17,11 @@
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true,
-      "composer/installers": true
+      "composer/installers": true,
+      "drupal/core-composer-scaffold": false,
+      "php-http/discovery": false,
+      "symfony/runtime": false,
+      "tbachert/spi": false
     },
     "sort-packages": true
   },

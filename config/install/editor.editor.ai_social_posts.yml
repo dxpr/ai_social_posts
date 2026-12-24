@@ -20,14 +20,27 @@ settings:
       - redo
   plugins:
     ckeditor_ai_agent_ai_agent:
-      api_key: null
-      model: null
-      endpoint_url: null
-      temperature: null
-      max_tokens: null
-      timeout_duration: null
-      retry_attempts: null
-      debug_mode: null
-      stream_content: null
+      aiAgent:
+        contentScope: null
+        temperature: null
+        maxOutputTokens: null
+        maxInputTokens: null
+        contextSize: null
+        editorContextRatio: null
+        timeOutDuration: null
+        retryAttempts: null
+        debugMode: null
+        streamContent: null
+        showErrorDuration: null
+        toneOfVoiceVocabulary: null
+        commandsVocabulary: null
+        defaultToneOfVoice: null
+        tonesDropdown: {  }
+        promptSettings:
+          overrides: {  }
+          additions: {  }
+        aiOutputSecurity:
+          allowedDomains:
+            - promptahuman.com
 image_upload:
   status: false

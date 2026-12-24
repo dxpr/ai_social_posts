@@ -2,6 +2,9 @@
 
 namespace Drupal\ai_social_posts\Entity\Controller;
 
+use Drupal\Component\Utility\DeprecationHelper;
+use Drupal\filter\FilterFormatRepositoryInterface;
+use Drupal\Core\Cache\CacheableMetadata;
 use Drupal\Core\Entity\EntityInterface;
 use Drupal\Core\Entity\EntityListBuilder;
 use Drupal\Core\Entity\EntityStorageInterface;
@@ -106,11 +109,11 @@ class AiSocialPostListBuilder extends EntityListBuilder {
     $text = [
       '#type' => 'processed_text',
       '#text' => $entity->get('post')->value,
-      '#format' => $entity->get('post')->format ?: filter_default_format(),
+      '#format' => $entity->get('post')->format ?: DeprecationHelper::backwardsCompatibleCall(\Drupal::VERSION, '11.4.0', fn() => \Drupal::service(FilterFormatRepositoryInterface::class)->getDefaultFormat()->id(), fn() => filter_default_format()),
     ];
 
     // Render and trim the text.
-    $rendered_text = trim(\Drupal::service('renderer')->renderPlain($text));
+    $rendered_text = trim(\Drupal::service('renderer')->renderInIsolation($text), " \n\r\t\v\0");
     $trimmed_text = strlen($rendered_text) > 350
       ? substr($rendered_text, 0, 347) . '...'
       : $rendered_text;
@@ -171,8 +174,13 @@ class AiSocialPostListBuilder extends EntityListBuilder {
   /**
    * {@inheritdoc}
    */
-  protected function getDefaultOperations(EntityInterface $entity) {
-    $operations = parent::getDefaultOperations($entity);
+  protected function getDefaultOperations(EntityInterface $entity, ?CacheableMetadata $cacheability = NULL) {
+    // Drupal 11.3 added the $cacheability parameter; older versions do not
+    // accept it.
+    $operations = $cacheability
+      ? parent::getDefaultOperations($entity, $cacheability)
+      // @phpstan-ignore arguments.count
+      : parent::getDefaultOperations($entity);
 
     if ($entity->access('view') && $entity->hasLinkTemplate('canonical')) {
       $operations['view'] = [
