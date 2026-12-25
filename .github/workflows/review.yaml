@@ -24,7 +24,7 @@ jobs:
     name: Lint Commit Messages
     runs-on: ubicloud-standard-4
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: wagoid/commitlint-github-action@v6
