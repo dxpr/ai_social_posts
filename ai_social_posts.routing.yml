@@ -118,14 +118,6 @@ entity.ai_social_post_type.delete_form:
   requirements:
     _permission: 'administer ai_social_post types'
 
-entity.ai_social_post_type.canonical:
-  path: '/admin/structure/ai-social-post-types/{ai_social_post_type}'
-  defaults:
-    _entity_view: 'ai_social_post_type'
-    _title_callback: '\Drupal\Core\Entity\Controller\EntityController::title'
-  requirements:
-    _permission: 'administer ai_social_post types'
-
 # Dynamic routes for bundle-specific tabs
 route_callbacks:
   - '\Drupal\ai_social_posts\Routing\AiSocialPostRoutes::routes'
