@@ -36,7 +36,6 @@ use Drupal\Core\Config\Entity\ConfigEntityBundleBase;
  *   },
  *   admin_permission = "administer ai_social_post entity",
  *   links = {
- *     "canonical" = "/admin/structure/ai_social_post_types/{ai_social_post_type}",
  *     "add-form" = "/admin/structure/ai_social_post_types/add",
  *     "edit-form" = "/admin/structure/ai_social_post_types/{ai_social_post_type}/edit",
  *     "delete-form" = "/admin/structure/ai_social_post_types/{ai_social_post_type}/delete",
